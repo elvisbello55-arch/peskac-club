@@ -1,0 +1,187 @@
+ "use client";
+
+import { useMemo, useState } from "react";
+
+const SUITS = [
+  { symbol: "♠", name: "spathi", red: false },
+  { symbol: "♥", name: "zemra", red: true },
+  { symbol: "♦", name: "rombi", red: true },
+  { symbol: "♣", name: "gjethet", red: false }
+];
+const RANKS = ["A", "K", "Q", "J", "10", "9", "8", "7", "6", "5", "4", "3", "2"];
+const FLOORS = [1, 2, 3, 4, 5];
+const PLAYER_NAMES = ["Ti", "Lojtari BOT 2", "Lojtari BOT 3", "Lojtari BOT 4"];
+
+function makeDeck() {
+  return SUITS.flatMap(suit => RANKS.map(rank => ({
+    id: `${rank}${suit.symbol}`,
+    rank,
+    suit: suit.symbol,
+    suitName: suit.name,
+    red: suit.red
+  })));
+}
+function shuffle(items) {
+  const arr = [...items];
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+function cardPoints(card) {
+  if (card.suit === "♥") return -2;
+  if (card.rank === "K" && card.suit === "♣") return -16;
+  if (card.rank === "Q" && ["♦", "♣", "♠"].includes(card.suit)) return -4;
+  if (card.rank === "Q" && card.suit === "♥") return -6;
+  return 2;
+}
+function Card({ card, onClick, disabled }) {
+  return (
+    <button
+      className={`playing-card ${card.red ? "red" : "black"}`}
+      onClick={onClick}
+      disabled={disabled}
+      aria-label={`${card.rank} ${card.suitName}`}
+      title={`${card.rank} ${card.suit}`}
+    >
+      <span>{card.rank}</span>
+      <strong>{card.suit}</strong>
+    </button>
+  );
+}
+
+export default function Home() {
+  const [hands, setHands] = useState([[], [], [], []]);
+  const [started, setStarted] = useState(false);
+  const [floor, setFloor] = useState(1);
+  const [game, setGame] = useState("Hearts");
+  const [turn, setTurn] = useState(0);
+  const [table, setTable] = useState([]);
+  const [message, setMessage] = useState("Shtyp “Shpërndaj letrat” për të filluar demonstrimin.");
+  const [scores, setScores] = useState([0, 0, 0, 0]);
+
+  const hand = hands[0];
+  const remaining = useMemo(() => hands.map(h => h.length), [hands]);
+
+  function deal() {
+    const deck = shuffle(makeDeck());
+    const nextHands = [0, 1, 2, 3].map(i => deck.slice(i * 13, (i + 1) * 13));
+    setHands(nextHands);
+    setTable([]);
+    setTurn(0);
+    setStarted(true);
+    setMessage("Letrat u shpërndanë: 13 për secilin lojtar. Është radha jote.");
+  }
+
+  function playCard(index) {
+    if (!started || turn !== 0 || !hand[index]) return;
+    const card = hand[index];
+    const nextHands = hands.map(h => [...h]);
+    nextHands[0].splice(index, 1);
+    const nextTable = [...table, { card, player: 0 }];
+    setHands(nextHands);
+    setTable(nextTable);
+    setTurn(1);
+    setMessage(`Ti hodhe ${card.rank}${card.suit}. Radha e BOT-it.`);
+    window.setTimeout(() => botTurn(nextHands, nextTable), 450);
+  }
+
+  function botTurn(currentHands, currentTable) {
+    let workingHands = currentHands.map(h => [...h]);
+    let workingTable = [...currentTable];
+    let nextTurn = 1;
+    while (nextTurn < 4) {
+      if (workingHands[nextTurn].length) {
+        const idx = Math.floor(Math.random() * workingHands[nextTurn].length);
+        const card = workingHands[nextTurn].splice(idx, 1)[0];
+        workingTable.push({ card, player: nextTurn });
+      }
+      nextTurn++;
+    }
+    setHands(workingHands);
+    setTable(workingTable);
+    setTurn(0);
+    setMessage("BOT-et luajtën në demonstrim. Është përsëri radha jote.");
+    if (workingTable.length >= 4) {
+      setMessage("Dora demonstrative përfundoi. Rregulli i marrjes së letrave dhe pikëve duhet konfirmuar para lojës përfundimtare.");
+      setTable([]);
+    }
+  }
+
+  function changeFloor(nextFloor) {
+    setFloor(nextFloor);
+    setStarted(false);
+    setHands([[], [], [], []]);
+    setTable([]);
+    setTurn(0);
+    setMessage(`Kati ${nextFloor}: zgjidh HEARTS ose SHTATAT dhe shpërndaj letrat.`);
+  }
+
+  return (
+    <main className="page-shell">
+      <header className="topbar">
+        <div className="brand-mark">♠ <span>PESKAÇ</span> <b>CLUB</b> ♣</div>
+        <div className="top-tag">CARD GAME · 4 PLAYERS</div>
+      </header>
+
+      <section className="hero">
+        <div>
+          <p className="eyebrow">MIRË SE ERDHE NË</p>
+          <h1>PESKAÇ CLUB</h1>
+          <p className="hero-copy">Pesë kate. Dy lojëra. Katër lojtarë.</p>
+        </div>
+        <div className="suit-art" aria-hidden="true"><span>♠</span><span>♥</span><span>♦</span><span>♣</span></div>
+      </section>
+
+      <section className="game-panel">
+        <div className="section-heading">
+          <div><p className="eyebrow">PROGRESI I NDESHJES</p><h2>Pesë katet</h2></div>
+          <span className="status-pill">PROTOTIP</span>
+        </div>
+        <div className="floor-tabs">
+          {FLOORS.map(n => <button key={n} className={floor === n ? "floor-tab active" : "floor-tab"} onClick={() => changeFloor(n)}>Kati {n}</button>)}
+        </div>
+
+        <div className="mode-tabs">
+          <button className={game === "Hearts" ? "mode active" : "mode"} onClick={() => setGame("Hearts")}>♥ HEARTS</button>
+          <button className={game === "Shtatat" ? "mode active" : "mode"} onClick={() => setGame("Shtatat")}>♠ SHTATAT</button>
+        </div>
+
+        <div className="table-area">
+          <div className="table-center">
+            <div className="seat seat-top"><span className="avatar">B2</span><b>Lojtari BOT 2</b><small>{remaining[1]} letra</small></div>
+            <div className="seat seat-left"><span className="avatar">B3</span><b>Lojtari BOT 3</b><small>{remaining[2]} letra</small></div>
+            <div className="seat seat-right"><span className="avatar">B4</span><b>Lojtari BOT 4</b><small>{remaining[3]} letra</small></div>
+            <div className="center-play">
+              <span className="center-label">KATI {floor} · {game.toUpperCase()}</span>
+              <div className="played-cards">
+                {table.length ? table.map((item, i) => <div key={`${item.card.id}-${i}`} className="played-item"><Card card={item.card} disabled /><small>{PLAYER_NAMES[item.player]}</small></div>) : <div className="empty-table">♠<br/><small>TAVOLINA</small></div>}
+              </div>
+            </div>
+            <div className="seat seat-bottom"><span className="avatar you">TI</span><b>Ti</b><small>{remaining[0]} letra · {turn === 0 && started ? "Radha jote" : "Në pritje"}</small></div>
+          </div>
+        </div>
+
+        <div className="message-bar">{message}</div>
+        <div className="hand-heading"><h3>Letrat e tua</h3><span>{hand.length}/13</span></div>
+        <div className="hand">
+          {hand.length ? hand.map((card, i) => <Card key={card.id} card={card} onClick={() => playCard(i)} disabled={!started || turn !== 0} />) : <p className="muted">{started ? "Nuk ke më letra në dorë." : "Letrat do të shfaqen këtu pasi të shpërndahen."}</p>}
+        </div>
+        <div className="actions">
+          <button className="primary-btn" onClick={deal}>♣ Shpërndaj letrat</button>
+          <button className="secondary-btn" onClick={() => { setStarted(false); setHands([[], [], [], []]); setTable([]); setScores([0,0,0,0]); setMessage("Demonstrimi u rivendos."); }}>Rivendos</button>
+        </div>
+        <p className="notice">Ky është demonstrim lokal në një pajisje. Lidhja online, dhomat private dhe BOT-et me strategji do të shtohen në fazat pasuese.</p>
+      </section>
+
+      <section className="scores-panel">
+        <div className="section-heading"><div><p className="eyebrow">REZULTATET</p><h2>Tabela e pikëve</h2></div><span className="status-pill muted-pill">5 KATE</span></div>
+        <div className="score-grid">
+          {PLAYER_NAMES.map((name, i) => <div className="score-card" key={name}><span>{name}</span><strong>{scores[i]}</strong><small>Pikët e konfirmuara</small></div>)}
+        </div>
+      </section>
+      <footer>© 2026 PESKAÇ CLUB · Lojë me letra për katër lojtarë</footer>
+    </main>
+  );
+}
