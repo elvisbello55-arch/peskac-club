@@ -161,7 +161,13 @@ const matchingCards = botHand
 let choices = leadSuit && matchingCards.length
   ? matchingCards.map(item => item.index)
   : botHand.map((_, index) => index);
-
+if (isShtatash && mustPlaySeven) {
+  const sevens = botHand
+    .map((card, index) => ({ card, index }))
+    .filter(item => isSeven(item.card))
+    .map(item => item.index);
+  if (sevens.length) choices = sevens;
+}
 const idx = choices[
   Math.floor(Math.random() * choices.length)
 ];
