@@ -113,10 +113,42 @@ export default function Home() {
     setTable(workingTable);
     setTurn(0);
     setMessage("BOT-et luajtën në demonstrim. Është përsëri radha jote.");
-    if (workingTable.length >= 4) {
-      setMessage("Dora demonstrative përfundoi. Rregulli i marrjes së letrave dhe pikëve duhet konfirmuar para lojës përfundimtare.");
-      setTable([]);
-    }
+   if (workingTable.length >= 4) {
+  if (game === "Hearts") {
+    const leadSuit = workingTable[0].card.suit;
+
+    const eligible = workingTable.filter(
+      item => item.card.suit === leadSuit
+    );
+
+    const winner = eligible.reduce((best, current) =>
+      RANKS.indexOf(current.card.rank) <
+      RANKS.indexOf(best.card.rank)
+        ? current
+        : best
+    );
+
+    const values = workingTable.map(
+      item => cardPoints(item.card)
+    );
+
+    const points = values.every(value => value === 2)
+      ? 2
+      : values.reduce((sum, value) => sum + value, 0);
+
+    setScores(previous =>
+      previous.map((score, index) =>
+        index === winner.player ? score + points : score
+      )
+    );
+
+    setMessage(
+      `${PLAYER_NAMES[winner.player]} fitoi dorën me ${points} pikë!`
+    );
+  }
+
+  setTable([]);
+}
   }
 
   function changeFloor(nextFloor) {
