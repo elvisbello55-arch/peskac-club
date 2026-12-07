@@ -59,6 +59,23 @@ function Card({ card, onClick, disabled }) {
       <strong>{card.suit}</strong>
     </button>
   );
+}function canPlaySevenCard(card, currentTable) {
+  if (currentTable.length === 0) {
+    return card.rank === "7";
+  }
+
+  if (card.rank === "7") {
+    return true;
+  }
+
+  const cardIndex = RANKS.indexOf(card.rank);
+
+  return currentTable.some(item => {
+    return (
+      item.card.suit === card.suit &&
+      Math.abs(RANKS.indexOf(item.card.rank) - cardIndex) === 1
+    );
+  });
 }
 
 export default function Home() {
@@ -115,8 +132,25 @@ export default function Home() {
     let nextTurn = 1;
     while (nextTurn < 4) {
       if (workingHands[nextTurn].length) {
-        const idx = Math.floor(Math.random() * workingHands[nextTurn].length);
-        const card = workingHands[nextTurn].splice(idx, 1)[0];
+        const botHand = workingHands[nextTurn];
+
+const leadSuit = workingTable.length
+  ? workingTable[0].card.suit
+  : null;
+
+const matchingCards = botHand
+  .map((card, index) => ({ card, index }))
+  .filter(item => item.card.suit === leadSuit);
+
+const choices = leadSuit && matchingCards.length
+  ? matchingCards.map(item => item.index)
+  : botHand.map((_, index) => index);
+
+const idx = choices[
+  Math.floor(Math.random() * choices.length)
+];
+
+const card = botHand.splice(idx, 1)[0];
         workingTable.push({ card, player: nextTurn });
       }
       nextTurn++;
