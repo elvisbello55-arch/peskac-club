@@ -141,7 +141,14 @@ export default function Home() {
 const leadSuit = workingTable.length
   ? workingTable[0].card.suit
   : null;
+const isShtatash = game === 'Shtatash' || game === 'Seven';
+const getRank = (c) => c.rank ?? c.value ?? c.label ?? c.number;
+const isSeven = (c) => String(getRank(c)) === '7';
 
+const lastPlayed = workingTable.length
+  ? workingTable[workingTable.length - 1].card
+  : null;
+const mustPlaySeven = isShtatash && lastPlayed && isSeven(lastPlayed);
 const matchingCards = botHand
   .map((card, index) => ({ card, index }))
   .filter(item => item.card.suit === leadSuit);
