@@ -138,6 +138,7 @@ const mustPlaySeven = isShtatash && lastPlayed && isSeven(lastPlayed);
   function botTurn(currentHands, currentTable) {
     let workingHands = currentHands.map(h => [...h]);
     let workingTable = [...currentTable];
+   let workingDeck = [...deck];
     let nextTurn = 1;
     while (nextTurn < 4) {
       if (workingHands[nextTurn].length) {
