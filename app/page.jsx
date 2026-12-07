@@ -104,6 +104,10 @@ export default function Home() {
   function playCard(index) {
     if (!started || turn !== 0 || !hand[index]) return;
     const card = hand[index];
+   if (game === "Shtatat" && !canPlaySevenCard(card, table)) {
+  setMessage("Kjo letër nuk mund të vendoset tani!");
+  return;
+}
    if (table.length > 0) {
   const leadSuit = table[0].card.suit;
 
