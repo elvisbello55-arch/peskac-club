@@ -110,7 +110,12 @@ export default function Home() {
 }
    if (table.length > 0) {
   const leadSuit = table[0].card.suit;
-
+const isShtatash = game === 'Shtatash' || game === 'Seven';
+const getRank = (c) => c.rank ?? c.value ?? c.label ?? c.number;
+const isSeven = (c) => String(getRank(c)) === '7';
+const lastPlayed = workingTable.length
+  ? workingTable[workingTable.length - 1].card : null;
+const mustPlaySeven = isShtatash && lastPlayed && isSeven(lastPlayed);
   const hasLeadSuit = hand.some(
     item => item.suit === leadSuit
   );
