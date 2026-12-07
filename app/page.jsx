@@ -87,6 +87,18 @@ export default function Home() {
   function playCard(index) {
     if (!started || turn !== 0 || !hand[index]) return;
     const card = hand[index];
+   if (table.length > 0) {
+  const leadSuit = table[0].card.suit;
+
+  const hasLeadSuit = hand.some(
+    item => item.suit === leadSuit
+  );
+
+  if (hasLeadSuit && card.suit !== leadSuit) {
+    setMessage("Duhet të ndjekësh ngjyrën e parë!");
+    return;
+  }
+}
     const nextHands = hands.map(h => [...h]);
     nextHands[0].splice(index, 1);
     const nextTable = [...table, { card, player: 0 }];
