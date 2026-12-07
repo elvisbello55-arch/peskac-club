@@ -30,11 +30,21 @@ function shuffle(items) {
   return arr;
 }
 function cardPoints(card) {
-  if (card.suit === "♥") return -2;
-  if (card.rank === "K" && card.suit === "♣") return -16;
-  if (card.rank === "Q" && ["♦", "♣", "♠"].includes(card.suit)) return -4;
   if (card.rank === "Q" && card.suit === "♥") return -6;
-  return 2;
+
+  if (card.suit === "♥") return -2;
+
+  if (card.rank === "K" && card.suit === "♣") return -16;
+
+  if (
+    card.rank === "Q" &&
+    ["♦", "♣", "♠"].includes(card.suit)
+  ) {
+    return -4;
+  }
+
+  return 2
+ 
 }
 function Card({ card, onClick, disabled }) {
   return (
