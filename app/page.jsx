@@ -100,7 +100,37 @@ export default function Home() {
     setStarted(true);
     setMessage("Letrat u shpërndanë: 13 për secilin lojtar. Është radha jote.");
   }
+const isShtatash = game === 'Shtatash' || game === 'Seven';
+const getRank = (c) => c.rank ?? c.value ?? c.label ?? c.number;
+const isSeven = (c) => String(getRank(c)) === '7';
+const lastPlayed = table.length
+  ? table[table.length - 1].card : null;
+const mustPlaySeven = isShtatash && lastPlayed && isSeven(lastPlayed);
 
+if (isShtatash && mustPlaySeven) {
+  const myHand = hands[0];
+  const mySevens = myHand.filter(isSeven);
+  const chosen = myHand[index];
+
+  if (mySevens.length && !isSeven(chosen)) {
+    setMessage("Ke 7! Duhet te hedhesh 7.");
+    return; // bllokon, s'heq asgjë
+  }
+  if (!mySevens.length) {
+    setMessage("S'ke 7 - merr 2 letra dhe kalon.");
+    const drawn = [];
+    const newDeck = [...deck];
+    for (let d = 0; d < 2; d++)
+      if (newDeck.length) drawn.push(newDeck.pop());
+    setDeck(newDeck);
+    const newHands = hands.map((h, i) =>
+      i === 0 ? [...h, ...drawn] : h);
+    setHands(newHands);
+    botTurn(newHands, table);
+    return;
+  }
+}
+// ... këtu vazhdon kodi yt i vjetër i playCard ...
   function playCard(index) {
     if (!started || turn !== 0 || !hand[index]) return;
     const card = hand[index];
