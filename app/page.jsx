@@ -167,8 +167,20 @@ if (isShtatash && mustPlaySeven) {
     .map((card, index) => ({ card, index }))
     .filter(item => isSeven(item.card))
     .map(item => item.index);
-  if (sevens.length) choices = sevens;
+  if (sevens.length) choices = sevens;//Ka 7 -> detyrimisht 7
+} else {
+ // S'ka 7 -> merr 2, nuk hedh, kalon
+ const drawn = [];
+ for (let d = 0; d < 2; d++) {
+  if (workingDeck.length) drawn.push(workingDeck.pop());
+ }
+ workingHands[nextTurn].push(...drawn);
+ nextTurn++;
+ continue;//kalon te BOT-i tjeter, pa hedhur leter
 }
+      }
+              
+       
 const idx = choices[
   Math.floor(Math.random() * choices.length)
 ];
