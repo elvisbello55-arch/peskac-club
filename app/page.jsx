@@ -77,7 +77,15 @@ function Card({ card, onClick, disabled }) {
     );
   });
 }
-
+function countSevenChain(table) {
+  let n = 0;
+  for (let i = table.length - 1; i >= 0; i--) {
+    const c = table[i].card;
+    const r = c.rank ?? c.value ?? c.label ?? c.number;
+    if (String(r) === '7') n++; else break;
+  }
+  return n;
+}
 export default function Home() {
   const [hands, setHands] = useState([[], [], [], []]);
   const [started, setStarted] = useState(false);
