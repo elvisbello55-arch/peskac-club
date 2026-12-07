@@ -132,7 +132,7 @@ if (isShtatash && mustPlaySeven) {
     setMessage("S'ke 7 - merr 2 letra dhe kalon.");
     const drawn = [];
     const newDeck = [...deck];
-    for (let d = 0; d < 2; d++)
+    for (let d = 0; d < penalty; d++)
       if (newDeck.length) drawn.push(newDeck.pop());
     setDeck(newDeck);
     const newHands = hands.map((h, i) =>
