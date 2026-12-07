@@ -113,7 +113,11 @@ const getRank = (c) => c.rank ?? c.value ?? c.label ?? c.number;
 const isSeven = (c) => String(getRank(c)) === '7';
 const lastPlayed = table.length
   ? table[table.length - 1].card : null;
-const mustPlaySeven = isShtatash && lastPlayed && isSeven(lastPlayed);
+const chain = isShtatash ? countSevenChain(workingTable) : 0;
+// në playCard përdor table, jo workingTable:
+// const chain = isShtatash ? countSevenChain(table) : 0;
+const mustPlaySeven = isShtatash && chain > 0;
+const penalty = chain * 2; // 1->2, 2->4, 3->6
 
 if (isShtatash && mustPlaySeven) {
   const myHand = hands[0];
