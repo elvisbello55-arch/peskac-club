@@ -136,14 +136,58 @@ const mustPlaySeven = isShtatash && lastPlayed && isSeven(lastPlayed);
   }
 
   function botTurn(currentHands, currentTable) {
-    let workingHands = currentHands.map(h => [...h]);
-    let workingTable = [...currentTable];
-   let workingDeck = [...deck];
-    let nextTurn = 1;
-    while (nextTurn < 4) {
-      if (workingHands[nextTurn].length) {
-        const botHand = workingHands[nextTurn];
+  let workingHands = currentHands.map(h => [...h]);
+  let workingTable = [...currentTable];
+  let workingDeck = [...deck];
+  let nextTurn = 1;
+  while (nextTurn < 4) {
+    if (workingHands[nextTurn].length) {
+      const botHand = workingHands[nextTurn];
+      const leadSuit = workingTable.length
+        ? workingTable[0].card.suit : null;
+      const isShtatash = game === 'Shtatash' || game === 'Seven';
+      const getRank = (c) => c.rank ?? c.value ?? c.label ?? c.number;
+      const isSeven = (c) => String(getRank(c)) === '7';
+      const lastPlayed = workingTable.length
+        ? workingTable[workingTable.length - 1].card : null;
+      const mustPlaySeven = isShtatash && lastPlayed && isSeven(lastPlayed);
+      const matchingCards = botHand
+        .map((card, index) => ({ card, index }))
+        .filter(item => item.card.suit === leadSuit);
+      let choices = leadSuit && matchingCards.length
+        ? matchingCards.map(i => i.index)
+        : botHand.map((_, i) => i);
 
+      if (isShtatash && mustPlaySeven) {
+        const sevens = botHand
+          .map((card, index) => ({ card, index }))
+          .filter(item => isSeven(item.card))
+          .map(item => item.index);
+        if (sevens.length) {
+          choices = sevens;
+        } else {
+          const drawn = [];
+          for (let d = 0; d < 2; d++)
+            if (workingDeck.length) drawn.push(workingDeck.pop());
+          workingHands[nextTurn].push(...drawn);
+          nextTurn++; continue;
+        }
+      }
+      const idx = choices[Math.floor(Math.random() * choices.length)];
+      const card = botHand.splice(idx, 1)[0];
+      workingTable.push({ card, player: nextTurn });
+      nextTurn++;
+    } else { nextTurn++; }
+  }
+  setDeck(workingDeck);
+  setHands(workingHands);
+  setTable(workingTable);
+  setTurn(0);
+  setMessage("BOT-et luajtën në demonstrim.");
+  if (workingTable.length >= 4) {
+    if (game === "Hearts") { /* nuk preket */ }
+  }
+}
 const leadSuit = workingTable.length
   ? workingTable[0].card.suit
   : null;
