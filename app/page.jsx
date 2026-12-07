@@ -153,7 +153,7 @@ const matchingCards = botHand
   .map((card, index) => ({ card, index }))
   .filter(item => item.card.suit === leadSuit);
 
-const choices = leadSuit && matchingCards.length
+let choices = leadSuit && matchingCards.length
   ? matchingCards.map(item => item.index)
   : botHand.map((_, index) => index);
 
